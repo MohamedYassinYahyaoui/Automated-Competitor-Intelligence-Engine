@@ -5,10 +5,11 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-# 1. Update apt repositories first
+# 1. Install base OS certificates & libatomic1 (required by Playwright's bundled Node runtime)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     ca-certificates \
+    libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
 # 2. Install Python requirements
