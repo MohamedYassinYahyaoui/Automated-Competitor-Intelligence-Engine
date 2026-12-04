@@ -1,10 +1,14 @@
 # Automated Competitor Intelligence Engine — Asynchronous ETL & OLAP Analytics Pipeline
 
 [![Loom Video Walkthrough](https://img.shields.io/badge/Loom-Video_Walkthrough-5542f6?style=for-the-badge&logo=loom&logoColor=white)](https://www.loom.com/share/bb6d64ce11834316989040e831c22e84)
+[![Daily Competitor Intelligence Pipeline](https://github.com/MohamedYassinYahyaoui/Automated-Competitor-Intelligence-Engine/actions/workflows/daily-scraper.yml/badge.svg)](https://github.com/MohamedYassinYahyaoui/Automated-Competitor-Intelligence-Engine/actions/workflows/daily-scraper.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![DuckDB](https://img.shields.io/badge/OLAP-DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
 [![Pydantic v2](https://img.shields.io/badge/validation-Pydantic_v2-e92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
-[![Tests Passing](https://img.shields.io/badge/tests-7%20passed-brightgreen.svg)]()
+[![Tests Passing](https://img.shields.io/badge/tests-7%20passed-brightgreen.svg)](tests/test_pipeline.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
+
+[![Automated Competitor Intelligence Engine Overview](assets/thumbnail.png)](https://www.loom.com/share/bb6d64ce11834316989040e831c22e84)
 
 Asynchronous e-commerce ETL, anti-bot scraping, and competitive intelligence pipeline built with **Python (`asyncio.gather`)**, **`curl_cffi` (TLS/JA3 Impersonation)**, **Headless Playwright Chromium**, **DuckDB Columnar OLAP**, **Pydantic v2**, and **Google Gemini 2.5 Flash**. Engineered with automatic `HTTP 403` Cloudflare escalation, idempotent `ON CONFLICT(product_id) DO UPDATE` upserts, a **Dead-Letter Queue (DLQ) quarantine & replay CLI (`scripts/replay_dlq.py`)**, and a **token-pruning transformation layer** that cuts LLM context bloat by **>90%** (184,185 chars → 13,635 chars, 92.6% reduction).
 
@@ -107,9 +111,9 @@ Measured with [`scripts/benchmark_ingestion.py`](scripts/benchmark_ingestion.py)
 
 | Ingestion Mode | Median Wall Time (3 brands) | Peak RSS Delta | vs. Playwright |
 | :--- | :--- | :--- | :--- |
-| **Sequential Playwright** (headless Chromium per URL) | `6.36 s` | `~343 MB` | 1.0x |
-| **Sequential `curl_cffi`** (Chrome 120 TLS impersonation) | `0.94 s` | `~1 MB` | 6.8x faster |
-| **Concurrent `asyncio.gather` + 2-tier** (production path) | **`0.40 s`** | **`~2.5 MB`** | **15.8x faster** |
+| **Sequential Playwright** (headless Chromium per URL) | `5.93 s` (`5.926s`) | `~344.9 MB` | 1.0x |
+| **Sequential `curl_cffi`** (Chrome 120 TLS impersonation) | `0.96 s` (`0.956s`) | `~0.8 MB` | 6.2x faster |
+| **Concurrent `asyncio.gather` + 2-tier** (production path) | **`0.52 s` (`0.517s`)** | **`~2.7 MB`** | **11.5x faster** |
 
 *Environment: Windows 11, Python 3.13, 16 logical cores, 16 GB RAM, residential connection in Tunisia (2026-10-30). Network latency dominates; expect different absolute numbers on other machines/networks.*
 
@@ -253,4 +257,4 @@ tests/test_pipeline.py::test_fastapi_operational_router_endpoints PASSED [100%]
 
 ## CI/CD Automation (`.github/workflows/daily-scraper.yml`)
 
-The repository includes a scheduled GitHub Actions workflow (`0 6 * * *` daily UTC + manual `workflow_dispatch`) that builds the Docker container, injects `secrets.GEMINI_API_KEY`, runs `docker compose up --abort-on-container-exit`, and uploads the updated `analytics.duckdb` database snapshot as a build artifact.
+The repository includes an automated GitHub Actions workflow (`push`/`pull_request` on `main`, `0 6 * * *` daily UTC cron, and manual `workflow_dispatch`) that builds the pinned `python:3.11-slim-bookworm` Docker container via Buildx, runs the 7-test `pytest` verification suite inside the container, executes `python main.py`, and uploads the updated `analytics.duckdb` snapshot as a build artifact.

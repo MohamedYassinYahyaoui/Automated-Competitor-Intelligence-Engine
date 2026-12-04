@@ -33,6 +33,8 @@ def get_db_connection(max_retries: int = 4, retry_delay: float = 0.05) -> duckdb
                 raise
             time.sleep(retry_delay * (2 ** attempt))
 
+    raise RuntimeError(f"Failed to acquire read connection on '{db_path}'")
+
 
 @router.get("/health")
 def health_check() -> Dict[str, str]:
